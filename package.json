@@ -1,0 +1,11 @@
+{
+  "name": "saju-process",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "사주가 계산되는 과정과 통계를 보여주는 정적 웹앱",
+  "scripts": {
+    "start": "python3 -m http.server 4173 --directory .",
+    "test": "node --no-maglev --test"
+  }
+}

@@ -1,0 +1,58 @@
+/* 글자와 풀이의 연결: 글자, 실, 풀이의 이름, 고른 것의 근거 */
+.loom { position: relative; display: grid; gap: 20px; }
+#threads { display: none; }
+.says, .side-slot { display: none; }
+
+.letters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.letters .pillar { display: grid; gap: 10px; }
+.letter { display: grid; justify-items: center; gap: 4px; padding: 0; border: 0; border-radius: 14px; background: none; }
+.letter b { order: -1; display: grid; place-items: center; padding-top: 0.22em; width: 100%; height: 60px; border-radius: 14px; background: var(--surface); font-size: 28px; font-weight: 700; line-height: 1; transition: background 0.25s var(--ease), color 0.25s var(--ease); }
+.letter span { font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.letter.day b { color: var(--red); }
+.letter:hover:not(:disabled) b { background: var(--blue-soft); }
+.letter:disabled { cursor: default; }
+.letter:disabled b { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.letter.lit span { color: var(--ink); }
+.letter.lit b, .letter.lit:hover b { background: var(--blue); color: var(--on-blue); }
+.letter.day.lit b, .letter.day.lit:hover b { background: var(--red); color: var(--page); }
+
+.say { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 5px 14px; border: 0; border-radius: 10px; background: none; text-align: left; line-height: 1.5; }
+.say:hover { background: var(--surface); }
+.say.lit { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+
+.detail h3 { font-size: 21px; }
+.detail .share, .detail .kind { margin-top: 10px; color: var(--ink-2); }
+.detail .share b { display: inline; font-size: inherit; }
+.detail .rule { margin-top: 10px; }
+.detail .places { margin-top: 6px; }
+.detail > .quiet { margin-top: 8px; color: var(--blue); }
+.from-letter { margin-top: 6px; }
+.from-letter button { width: 100%; min-height: 44px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; line-height: 1.55; }
+.from-letter button:hover { color: var(--blue); }
+
+@media (min-width: 860px) {
+  .loom { grid-template-columns: minmax(0, 1fr) 340px; gap: 32px 48px; align-items: start; }
+  .letters { grid-column: 1 / -1; gap: 20px; }
+  .letters .pillar { grid-template-columns: 1fr 1fr; }
+  .under-slot { display: none; }
+  .says { display: block; }
+  /* 근거는 목록 옆에 붙어 따라온다. 화면보다 길면 이 안에서 넘긴다. 안쪽 여백은 초점 테두리가 잘리지 않게 한다 */
+  .side-slot { display: block; position: sticky; top: 88px; max-height: calc(100vh - 100px); margin: -6px; padding: 6px; overflow-y: auto; }
+}
+@media (min-width: 1024px) {
+  /* 둘째 줄은 근거가 목록보다 길 때 남는 자리다. 글자판이 따라 늘어나지 않게 */
+  .loom { grid-template-columns: 124px minmax(80px, 1fr) 240px 64px 360px; grid-template-rows: auto 1fr; gap: 0; }
+  .letters { grid-area: 1 / 1; align-self: stretch; display: flex; flex-direction: column; justify-content: space-evenly; gap: 14px; }
+  .letters .pillar { grid-template-columns: 1fr; gap: 6px; }
+  .letter { grid-template-columns: 56px 58px; align-items: center; justify-items: stretch; gap: 10px; }
+  .letter span { text-align: right; }
+  .letter b { order: 0; height: 56px; }
+  .says { grid-area: 1 / 3; }
+  .side-slot { grid-area: 1 / 5 / span 2; }
+  #threads { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  #threads path { fill: none; stroke: var(--thread); stroke-width: 1.25; }
+  #threads .lit path { stroke: var(--blue); stroke-width: 2; stroke-dasharray: 1; animation: pull 0.55s var(--ease) both; }
+  #threads .lit path.day { stroke: var(--red); }
+  #threads.still .lit path { animation: none; }
+}
+@keyframes pull { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>사주풀이</title>
+<meta name="claude:search" content="생년월일과 태어난 시각을 넣으면 사주팔자 여덟 글자와 풀이가 나오는 한국어 사주풀이. 성격, 일·돈·공부, 사람, 조심할 일, 10년 운으로 나누어 자세히 읽고, 풀이마다 근거 글자와 규칙을 펼쳐 볼 수 있다. 과정 화면은 생일이 풀이가 되는 계산을, 통계 화면은 가능한 사주 518,400개 가운데 같은 풀이를 받는 비율을 보여준다. 흰 바탕에 큰 글자판. 만세력, 명리, 신살, 십성, 대운.">
+<meta name="description" content="생년월일과 태어난 시각으로 보는 사주풀이">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<!-- 생일이 나갈 길을 막는다: 코드가 요청을 보낼 수 있는 곳은 이 페이지의 파일과 구글 글꼴뿐이다. 다른 주소로 옮겨 가는 것은 이 정책이 막지 못하므로 생일을 주소에 적지 않는다. 해시는 맨 아래 코드의 것이다(test/page.test.js가 견준다) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-N1QTWYQOg7HhYfkdTZw5I3W1HCauStosLeedtDelvx0='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%232340c0'%3E%3Crect x='1' y='1' width='14' height='14' rx='4'/%3E%3Crect x='1' y='17' width='14' height='14' rx='4'/%3E%3Crect x='17' y='17' width='14' height='14' rx='4'/%3E%3C/g%3E%3Crect x='17' y='1' width='14' height='14' rx='4' fill='%23e0452b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 글꼴은 미리 받기만 하고 src/ui/font.js가 얹는다. 늦게 와도 화면을 붙잡지 않는다 -->
+<link rel="preload" as="style" id="font" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/layout.css">
+<link rel="stylesheet" href="styles/board.css">
+<link rel="stylesheet" href="styles/start.css">
+<link rel="stylesheet" href="styles/reading.css">
+<link rel="stylesheet" href="styles/process.css">
+<link rel="stylesheet" href="styles/loom.css">
+<link rel="stylesheet" href="styles/cloth.css">
+<link rel="stylesheet" href="styles/stats.css">
+</head>
+<body>
+<!--
+THESIS: 생일을 넣으면 여덟 글자가 되고, 여덟 글자가 풀이가 된다. 화면에는 그것만 있다.
+STORY: 첫 화면은 묻기만 한다 → 풀이는 읽히기만 한다 → 어떻게 나왔는지는 과정에, 얼마나 흔한지는 통계에 따로 있다. 한 번에 하나만 보여준다.
+OWN-WORLD: 주인공은 여덟 글자 판. 켜진 칸은 쪽빛, 나는 붉은색. 바탕은 흰 종이, 글은 고딕 하나.
+COPY: 부제, 안내문, 설명은 화면에 두지 않는다. 필요한 설명은 접어 두고, 길게 쓰는 것은 풀이뿐이다.
+-->
+<header class="bar" id="bar" hidden>
+  <div class="wrap">
+    <a class="name" href="#start">사주풀이</a>
+    <nav aria-label="화면"><a href="#reading">풀이</a><a href="#process">과정</a><a href="#stats">통계</a></nav>
+    <a class="birth" id="birth" href="#start"><span id="birth-text"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 4.2l3.2 3.2-8.6 8.6H4v-3.2z"/></svg></a>
+  </div>
+</header>
+
+<main aria-busy="true">
+  <p class="trouble wrap" id="trouble" role="alert"></p>
+  <section class="start" id="view-start" aria-labelledby="start-title">
+    <h1 id="start-title" tabindex="-1">사주풀이</h1>
+    <div class="board" id="board" role="img" aria-label="여덟 글자">
+      <div class="pillar"><b class="tile" data-char="s0">을</b><b class="tile" data-char="b0">해</b><span>연</span></div>
+      <div class="pillar"><b class="tile" data-char="s1">갑</b><b class="tile" data-char="b1">신</b><span>월</span></div>
+      <div class="pillar"><b class="tile day" data-char="s2">정</b><b class="tile" data-char="b2">해</b><span>일</span></div>
+      <div class="pillar"><b class="tile" data-char="s3">무</b><b class="tile" data-char="b3">신</b><span>시</span></div>
+    </div>
+    <form id="birth-form" autocomplete="off" novalidate>
+      <div class="fields">
+        <p class="field">
+          <label for="birth-date">생년월일</label>
+          <input id="birth-date" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="19950824">
+        </p>
+        <p class="field">
+          <label for="birth-time">태어난 시각</label>
+          <input id="birth-time" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="1530">
+        </p>
+      </div>
+      <div class="options">
+        <fieldset class="segments">
+          <legend class="hidden">달력</legend>
+          <label><input type="radio" name="calendar" id="calendar-solar" value="solar" checked><span>양력</span></label>
+          <label><input type="radio" name="calendar" id="calendar-lunar" value="lunar"><span>음력</span></label>
+        </fieldset>
+        <label class="check" id="leap-field" hidden><input type="checkbox" id="leap"><span>윤달</span></label>
+        <label class="check"><input type="checkbox" id="time-unknown"><span>시각 모름</span></label>
+      </div>
+      <p class="note" id="form-note" role="status"></p>
+      <button type="submit" class="go" id="go">풀이 보기</button>
+    </form>
+    <noscript><p class="note">자바스크립트를 켜야 작동</p></noscript>
+  </section>
+
+  <section class="view" id="view-reading" aria-labelledby="reading-title" hidden></section>
+
+  <section class="view" id="view-process" aria-labelledby="process-title" hidden>
+    <h1 class="hidden" id="process-title" tabindex="-1">과정</h1>
+    <section class="step wrap" aria-labelledby="pillars-title"><h2 id="pillars-title">여덟 글자</h2><div id="pillars-body"></div></section>
+    <section class="step wrap" aria-labelledby="loom-title"><h2 id="loom-title">글자와 풀이</h2><div id="loom-body"></div></section>
+    <section class="step wrap" aria-labelledby="relations-title"><h2 id="relations-title">십성과 오행</h2><div id="relations-body"></div></section>
+    <section class="step wrap" aria-labelledby="labels-title"><h2 id="labels-title">신살과 합·충</h2><div id="labels-body"></div></section>
+    <section class="step wrap" aria-labelledby="strength-title"><h2 id="strength-title">강약</h2><div id="strength-body"></div></section>
+  </section>
+
+  <section class="view" id="view-stats" aria-labelledby="stats-title" hidden>
+    <h1 class="hidden" id="stats-title" tabindex="-1">통계</h1>
+    <section class="overlap wrap" aria-labelledby="overlap-title"><h2 id="overlap-title"></h2><figure class="cloth" id="cloth"></figure></section>
+    <section class="step wrap" id="common-body" aria-labelledby="common-title"></section>
+    <section class="band" aria-labelledby="mixture-title"><div class="wrap" id="mixture-body"></div></section>
+    <section class="step wrap" id="amounts-body" aria-labelledby="amounts-title"></section>
+    <section class="step wrap" id="themes-body" aria-labelledby="themes-title"></section>
+    <details class="notes wrap" id="notes">
+      <summary id="notes-summary">참고</summary>
+      <div class="columns">
+        <div>
+          <h3>셈</h3>
+          <ul>
+            <li>비율은 그 말이 얼마나 흔한지를 뜻한다. 맞는지는 이 셈으로 알 수 없다.</li>
+            <li>60년 × 12달 × 60일 × 12시 = 518,400개. 시각을 모르면 43,200개</li>
+            <li>모두 같은 무게로 셌다. 1930~2049년 실제 달력으로 세어도 차이는 <span class="word">0.1%포인트</span> 이내</li>
+            <li>좋은 말과 안 좋은 말은 신살과 합·충 33개로만 셌다.</li>
+            <li>풀이는 여러 유파가 공통으로 하는 전통 해석을 정리한 것. 상담가마다 표현과 강조가 다르다.</li>
+            <li>절기 시각은 공표값과 몇 분 다를 수 있다. 태어난 지역에 따른 몇 분 차이는 뺐다.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>맞는지 조사한 연구</h3>
+          <ul>
+            <li><a href="https://synapse.koreamed.org/articles/1031766">148명 성격검사 연구</a>: 일간 오행에 따른 성격 차이 없음. 일부 항목에서 약한 상관</li>
+            <li><a href="https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002979805">사주 연구자의 2023년 논문</a>: 사주가 같아도 비슷한 삶보다 다른 삶이 더 많았다고 보고</li>
+            <li><a href="https://github.com/whitesm2000/saju-empirical-audit">유명인 약 8만 8천 명 분석</a>: 규칙 129개 중 통과한 것이 없다고 보고. 개인이 한 분석이고 태어난 시각이 빠져 참고용</li>
+            <li><a href="https://en.wikipedia.org/wiki/Barnum_effect">포러 효과</a>: 학생 39명에게 똑같은 성격 풀이를 각자의 결과라며 주자, 정확도 평균 4.3점(5점 만점)</li>
+          </ul>
+        </div>
+        <div>
+          <h3>규칙의 출처</h3>
+          <ul>
+            <li>강약 공식: <a href="https://m.cafe.daum.net/sajuloves/Bw7y/25?svc=cafeapi">대덕 이론 점수제</a>, <a href="https://sajuclass.com/%EC%82%AC%EC%A3%BC-%EC%8B%A0%EA%B0%95-%EC%8B%A0%EC%95%BD-%EA%B5%AC%EB%B3%84%EB%B2%95/">셋 중 둘(사주클래스)</a>, <a href="https://goddessul.com/entry/%EC%82%AC%EC%A3%BC-%EC%8B%A0%EA%B0%95-%EC%8B%A0%EC%95%BD-%EA%B5%AC%EB%B3%84%EB%B2%95-%EB%82%B4-%EC%82%AC%EC%A3%BC-%EA%B0%95%EC%95%BD-3%EB%8B%A8%EA%B3%84%EB%A1%9C-%EC%89%BD%EA%B2%8C-%ED%99%95%EC%9D%B8%ED%95%98%EB%8A%94-%EB%B2%95">3단계 표(인생차트)</a></li>
+            <li>신살 조견표: <a href="https://wiki.onul.works/w/%EC%8B%A0%EC%82%B4">오늘의 위키</a>, <a href="https://tools.devcomma.com/calculators/saju-sinsal">신살 계산기</a>. 두 곳과 한 칸씩 대조</li>
+            <li>절기는 태양 위치로, 음력은 달의 합삭 시각으로 직접 계산. 표준시 변경과 서머타임은 시간대 자료(tz)와 일치</li>
+            <li>셈은 따로 짠 파이썬 프로그램의 결과와 518,400개 모두 일치</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+  </section>
+</main>
+<script>
+// 계산 코드를 못 받았거나 돌리지 못하면, 누를 수만 있고 아무 일도 없는 화면으로 남지 않게 한다
+addEventListener('error', ({ target }) => {
+  const main = document.querySelector('main[aria-busy]');
+  if (!main || (target !== window && target.id !== 'app')) return;
+  main.removeAttribute('aria-busy');
+  document.getElementById('form-note').textContent = location.protocol === 'file:'
+    ? '파일로 바로 열면 작동하지 않음. web 폴더에서 npm start 실행 후 http://localhost:4173 열기'
+    : target === window ? '브라우저를 최신 버전으로 업데이트해야 작동' : '화면을 다 받지 못함. 인터넷 연결을 확인하고 새로고침';
+}, true);
+</script>
+<script type="module" id="app" src="src/main.js"></script>
+</body>
+</html>

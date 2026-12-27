@@ -1,0 +1,74 @@
+/* 쪽빛은 켜진 글자와 그 비율, 붉은색은 나. 두 색은 이 뜻으로만 쓴다.
+   먼저 밝은 화면의 색을 적고, 테마에 따라 색을 고를 줄 아는 브라우저에서만 어두운 화면의 색을 더한다. */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --surface: #f4f6fb;
+  --raised: #ffffff;
+  --ink: #11151d;
+  --prose: #38414f;
+  --ink-2: #566072;
+  --hint: #667085;
+  --faint: #b4c0dc;
+  --line: #e4e8f1;
+  --blue: #2340c0;
+  --blue-strong: #1a3199;
+  --blue-soft: #e6ecfb;
+  --on-blue: #ffffff;
+  --red: #cf3a21;
+  --dot: #ff4b33;
+  --thread: #cfd8ea;
+  --cloth-0: #f7f9fe;
+  --cloth-1: #dbe4fb;
+  --cloth-2: #a3b7f2;
+  --cloth-3: #5a76e2;
+  --cloth-4: #2743bd;
+  --cloth-5: #0c1a66;
+  --band: #2340c0;
+  --star-good: #ffffff;
+  --star-bad: #ffa798;
+  --star-none: #ffe071;
+  --shadow: 0 1px 2px rgb(12 26 102 / 0.08), 0 12px 32px rgb(12 26 102 / 0.18);
+  --font: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --round: 16px;
+  --gutter: 20px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* light-dark(밝은 화면, 어두운 화면). 밝은 쪽은 위와 같은 값이어야 한다(test/tokens.test.js) */
+@supports (color: light-dark(#fff, #000)) {
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#ffffff, #0c0f16);
+    --surface: light-dark(#f4f6fb, #161b27);
+    --raised: light-dark(#ffffff, #1d2433);
+    --ink: light-dark(#11151d, #eef1f7);
+    --prose: light-dark(#38414f, #c6cedb);
+    --ink-2: light-dark(#566072, #9ca7ba);
+    --hint: light-dark(#667085, #7c879b);
+    --faint: light-dark(#b4c0dc, #3d4a68);
+    --line: light-dark(#e4e8f1, #252c3a);
+    --blue: light-dark(#2340c0, #8ea7ff);
+    --blue-strong: light-dark(#1a3199, #b0c1ff);
+    --blue-soft: light-dark(#e6ecfb, #1c2749);
+    --on-blue: light-dark(#ffffff, #0b1230);
+    --red: light-dark(#cf3a21, #ff806c);
+    --dot: light-dark(#ff4b33, #ff5a43);
+    --thread: light-dark(#cfd8ea, #2d3853);
+    --cloth-0: light-dark(#f7f9fe, #10162a);
+    --cloth-1: light-dark(#dbe4fb, #1a2550);
+    --cloth-2: light-dark(#a3b7f2, #2b3f98);
+    --cloth-3: light-dark(#5a76e2, #4f6be0);
+    --cloth-4: light-dark(#2743bd, #96abff);
+    --cloth-5: light-dark(#0c1a66, #e6ecff);
+    --band: light-dark(#2340c0, #1b2f8f);
+    --shadow: 0 1px 2px light-dark(rgb(12 26 102 / 0.08), rgb(0 0 0 / 0.4)), 0 12px 32px light-dark(rgb(12 26 102 / 0.18), rgb(0 0 0 / 0.5));
+  }
+  /* 보는 곳에서 테마를 정해 주면 기기 설정보다 먼저 따른다 */
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+}
+
+@media (min-width: 700px) {
+  :root { --gutter: 24px; }
+}

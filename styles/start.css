@@ -1,0 +1,37 @@
+/* 첫 화면: 이름, 여덟 글자 판, 태어난 때를 넣는 칸 */
+.start { display: grid; align-content: center; justify-content: center; grid-template-columns: minmax(0, 400px); gap: 24px; min-height: 100vh; min-height: 100svh; padding: 20px var(--gutter); }
+.start h1 { font-size: 40px; line-height: 1.2; letter-spacing: -0.045em; }
+
+.fields { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px; }
+.field label { display: block; margin-bottom: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.field input {
+  display: block;
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 21px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.field input::placeholder { color: var(--hint); opacity: 1; font-weight: 400; }
+/* 투명한 윤곽선은 고대비 모드에서만 색이 입혀져 보인다 */
+.field input:focus { outline: 3px solid transparent; border-color: var(--blue); background: var(--page); }
+.field input:disabled { opacity: 0.4; }
+.field input[aria-invalid="true"] { border-color: var(--red); }
+.options { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 14px; }
+.check { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); }
+.note { min-height: 1.6em; margin-block: 8px; font-size: 15px; line-height: 1.6; color: var(--red); white-space: pre-line; }
+.go { width: 100%; height: 56px; border: 0; border-radius: 14px; background: var(--blue); color: var(--on-blue); font-size: 17px; font-weight: 600; transition: background 0.2s; }
+.go:hover { background: var(--blue-strong); }
+
+@media (min-width: 860px) {
+  .start { grid-template: "title board" auto "form board" auto / 380px minmax(0, 520px); gap: 36px clamp(56px, 9vw, 120px); }
+  .start h1 { grid-area: title; font-size: 60px; line-height: 1.1; }
+  .start .board { grid-area: board; align-self: center; }
+  .start form { grid-area: form; }
+}

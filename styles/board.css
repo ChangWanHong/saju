@@ -1,0 +1,31 @@
+/* 여덟 글자 판. 켜진 칸은 쪽빛, 나는 붉은색 */
+.board { container-type: inline-size; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.6%; width: 100%; }
+.board .pillar { display: grid; gap: 8px; gap: 2.6cqi; align-content: start; }
+.board .pillar > span { font-size: 14px; line-height: 1.5; text-align: center; color: var(--ink-2); }
+.tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: var(--surface);
+  color: var(--faint);
+  font-size: 32px;
+  font-size: 11.6cqi;
+  font-weight: 700;
+  line-height: 1;
+  padding-top: 0.19em; /* 이 글꼴의 한글은 줄 가운데보다 조금 위에 놓인다 */
+}
+.tile.on { background: var(--blue); color: var(--on-blue); }
+.tile.day.on { background: var(--red); color: var(--page); }
+
+.board.small { width: 150px; gap: 4px; }
+.board.small .pillar { gap: 4px; }
+.board.small .tile { border-radius: 9px; background: var(--page); font-size: 16px; }
+.board.small .tile:not(.on) { color: var(--ink-2); font-weight: 400; }
+.board.small .tile.on { background: var(--blue); }
+.board.small .tile.day.on { background: var(--red); }
+.board.small .pillar > span { font-size: 13px; }
+
+/* 생일을 적는 동안 새로 정해진 칸만 차례로 켜진다 */
+#board .tile.on { animation: settle 0.5s var(--ease) calc(var(--order, 0) * 45ms) both; }
+@keyframes settle { from { background: var(--surface); color: var(--surface); transform: scale(0.88); } }

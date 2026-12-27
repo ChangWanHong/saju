@@ -1,0 +1,46 @@
+/* 풀이: 맨 위에 여덟 글자와 나, 그 아래 주제마다 자세한 풀이 */
+.head { display: grid; gap: 28px; padding-top: 28px; }
+.head > .board { max-width: 360px; }
+.head h1 { font-size: 28px; line-height: 1.36; letter-spacing: -0.04em; }
+.head > div > p { margin-top: 14px; font-size: 17px; line-height: 1.8; color: var(--prose); }
+
+.topic { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--line); }
+.entries { display: grid; gap: 36px; margin-top: 26px; }
+.entry { min-width: 0; }
+.entry > p { margin-top: 8px; line-height: 1.8; color: var(--prose); }
+.why { display: inline-flex; justify-self: start; align-items: center; gap: 9px; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.why:hover, .why[aria-expanded="true"] { color: var(--ink); }
+
+/* 근거: 켜진 글자, 같은 풀이를 받는 사람, 규칙, 드러나는 곳 */
+.evidence { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px 18px; max-width: 460px; margin-top: 4px; padding: 18px; border-radius: var(--round); background: var(--surface); font-size: 15px; line-height: 1.65; }
+.evidence > div:last-child { display: contents; }
+.evidence .rule, .evidence .places { grid-column: 1 / -1; }
+.share { color: var(--ink-2); }
+.share b { display: block; font-size: 17px; color: var(--ink); letter-spacing: -0.02em; }
+.places span { color: var(--ink-2); }
+
+.luck > .segments { margin-top: 26px; }
+.decades { display: grid; gap: 28px; margin-top: 32px; }
+.decades li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 0 12px; }
+.when { display: grid; align-content: start; line-height: 1.45; }
+.when b { font-size: 19px; letter-spacing: -0.02em; }
+.when span { font-size: 14px; color: var(--ink-2); }
+.decades h3 { font-size: 17px; line-height: 1.6; }
+.decades p { font-size: 15px; line-height: 1.7; color: var(--prose); }
+.decades .when { color: var(--ink); }
+.luck > .why { margin-top: 24px; }
+
+@media (min-width: 860px) {
+  .head { grid-template-columns: 360px minmax(0, 1fr); align-items: center; gap: 72px; padding-top: 72px; }
+  .head h1 { font-size: 42px; line-height: 1.3; }
+  .head > div > p { margin-top: 20px; font-size: 18px; }
+  .topic { margin-top: 80px; padding-top: 56px; }
+  .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 56px; }
+  .decades { grid-template: repeat(4, auto) / repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: 32px 56px; }
+}
+@media (min-width: 1024px) {
+  .topic { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 0 56px; }
+  .topic > h2 { position: sticky; top: 112px; align-self: start; font-size: 24px; }
+  .entries, .luck > .segments { margin-top: 0; }
+  .entry h3 { font-size: 20px; }
+}
